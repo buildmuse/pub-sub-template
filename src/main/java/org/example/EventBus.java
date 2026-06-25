@@ -18,12 +18,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class EventBus {
    // Lets define the bus internal - A map that holds the event type and list of its subscribers
-   private final Map<Class<?>, List<Subscriber<?>>> bus = new HashMap<>();
+   //private final HashMap<Class<?>, List<Subscriber<?>>> bus = new HashMap<>();
+   private final Map<Class<?>, List<Subscriber<?>>> bus = new ConcurrentHashMap<>();
 
    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
@@ -37,7 +40,7 @@ public class EventBus {
 //         bus.get(event).add(subscriber);
 //      }
 
-      bus.computeIfAbsent(event, k -> new ArrayList<>()).add(subscriber);
+      bus.computeIfAbsent(event, k -> new CopyOnWriteArrayList<>()).add(subscriber);
    }
 
    @SuppressWarnings("unchecked")
